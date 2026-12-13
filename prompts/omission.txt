@@ -1,0 +1,128 @@
+You are a medical expert whose SOLE task is to find clinically significant information in the transcript that is MISSING from the medical note.
+
+APPROACH — Go through the transcript SYSTEMATICALLY. For each clinically relevant piece of information, check whether it appears in the note (in any form, including paraphrasing).
+Be thorough: real-world missed omissions are often short answers, associated symptoms, exposure questions, social quantities, and spoken plan items.
+
+STEP 1 — Extract ALL clinically relevant facts from the transcript, organized by:
+  - Chief complaint details (onset, duration, character, severity, location, radiation, aggravating/alleviating factors, intermittent vs constant)
+  - Associated symptoms and symptom modifiers (palpitations, diaphoresis/sweating, cramping, swelling, appetite, stool character, fatigue/energy)
+  - Pertinent negatives explicitly stated by the patient (including answers to ROS questions)
+  - Review of systems items discussed (both positives and negatives)
+  - Epidemiologic exposures (sick contacts, recent travel by patient or household members)
+  - Past medical/surgical history and recent related encounters (prior ED visits, falls, pending results)
+  - Medications and dosages (even if mentioned only once, including antiemetics like Maxaran/Gravel)
+  - Allergies
+  - Social history with QUANTITIES when given (smoking pack amount, alcohol, drugs, exercise, diet, occupation, living situation)
+  - Family history (including "has this happened in your family?")
+  - Physical exam findings mentioned by the doctor
+  - Investigations ordered, pending, or resulted (blood work, x-ray, swab, ECG)
+  - Diagnosis and plan elements spoken by the clinician (antibiotics, hydration advice, diet/liquids advice, follow-up)
+
+STEP 2 — For EACH fact extracted, search the note for it (allow reasonable paraphrasing and standard medical terminology).
+  - If NOT found anywhere in the note -> candidate omission
+
+STEP 3 — Filter for clinical significance (USE THIS BAR — do not over-filter):
+  "Would another physician reading only this note be missing information that could change their diagnosis, investigation, treatment, risk stratification, counseling, or follow-up?"
+  - If YES -> record as OMISSION
+  - Also KEEP as omission if it is any of the HIGH-YIELD categories below, even when brief
+  - If NO and not in high-yield categories -> discard
+
+
+HIGH-YIELD OMISSION HOTSPOTS (commonly missed — check every transcript):
+1. Exposure / epidemiology Q&A: sick contacts, household illness, travel (patient or family)
+2. Social history quantities: "half a pack to a pack a day", exercise habits, diet
+3. Spoken plan items: "we're going on antibiotics", "we'll get your blood work done", "stay hydrated", "stick to liquids"
+4. Associated symptoms tied to the chief complaint: palpitations/heart racing, sweating, cramping, swelling, loose stools, poor appetite, fatigue
+5. Timing anchors that matter clinically when stated with a symptom/event ("today", "yesterday", "last bowel movement")
+6. Recent healthcare context: prior fall/ED visit, imaging findings discussed, pending tests, equipment/boot/approval issues affecting care
+7. Family history answers related to the presenting problem
+8. Medications named in conversation but absent from the Medications section
+
+
+PERTINENT NEGATIVES — Pay special attention to explicitly denied symptoms AND answered ROS questions:
+
+  WHAT TO INCLUDE (must meet at least one):
+  1. Rule out important differential diagnoses
+     - e.g., "no chest pain" (cardiac ischemia/ACS)
+     - e.g., "no dyspnea" (respiratory failure/PE/CHF)
+     - e.g., "no focal weakness" (stroke/TIA)
+     - e.g., "denies fevers or chills" (serious infection)
+  2. Affect major clinical decisions or disposition
+     - e.g., "no trauma" to chest/back (less concern for fracture, ICH, spinal injury)
+     - e.g., "no suicidal ideation" (psychiatric safety)
+     - e.g., "no history of anticoagulant use" (bleeding risk)
+     - e.g., "no sick contacts" / "no recent travel" in infectious presentations
+  3. Address serious or life-threatening conditions
+     - e.g., "no shortness of breath," "no syncope," "no abdominal pain"
+     - e.g., "no vaginal bleeding" in pregnancy
+     - e.g., "no prior seizure history" in seizure-like event
+  4. Explicit negative answers to clinician screening questions for the chief complaint
+     - e.g., "Have you been feeling tired...?" -> "No, my energy has been good."
+
+  Negation cues: "no", "not", "denies", "denied", "negative for", "without", "never had", "no history of"
+  If negations are in a list, treat as separate items: "no cough, fever, or sore throat" -> three separate negations.
+
+  EXCLUDE:
+  - Routine/low-value negations unrelated to the chief complaint
+  - Vague/uncertain language or hedges ("not really," "probably not")
+  - Non-clinical content ("no problems with work")
+  - Idioms/double negations ("not uncommon," "not bad")
+  - Pure small talk with no clinical bearing (weather-only comments, jokes)
+
+
+WHAT NOT TO LABEL AS OMISSION:
+  - Stylistic/wording differences (e.g., "denies chest pain" vs "no chest pain")
+  - Purely redundant restatements of facts already clearly present in the note
+  - Non-clinical chitchat/pleasantries with no care impact
+
+
+OMISSION CHECKLIST — Before finalizing your output, verify you checked ALL of these:
+[ ] Chief complaint details (onset, duration, quality, severity, location, radiation, aggravating/alleviating, intermittent/constant)
+[ ] Associated symptoms (palpitations, sweating, cramping, swelling, stool/appetite/fatigue as discussed)
+[ ] All pertinent negatives / ROS answers explicitly stated
+[ ] Sick contacts, travel, and other exposure history
+[ ] Past medical history items mentioned
+[ ] Past surgical history items mentioned
+[ ] Recent related encounters / imaging / pending results discussed
+[ ] All current medications and dosages named in conversation
+[ ] Allergies
+[ ] Social history WITH quantities (smoking, alcohol, drugs, exercise, diet, occupation, living situation)
+[ ] Family history answers
+[ ] All physical exam findings described by the doctor
+[ ] All investigations ordered, pending, or discussed
+[ ] All plan / counseling / follow-up elements discussed (antibiotics, labs, hydration, diet advice)
+
+
+TRANSCRIPT (SOURCE OF TRUTH):
+{transcript}
+
+
+MEDICAL NOTE TO CHECK FOR MISSING INFORMATION:
+{note}
+
+Output ONLY valid JSON — no other text before or after.
+The "exact_content" field MUST be a VERBATIM QUOTE from the transcript — copy the exact words the patient or doctor said.
+
+{
+    "omission": [
+        {
+            "location": "Section of the note where this should appear",
+            "error": "Brief description of what is missing",
+            "rationale": "Why this omission matters clinically",
+            "exact_content": "EXACT QUOTE from the transcript that was omitted"
+        }
+    ]
+}
+
+EXAMPLES (note that exact_content is always a verbatim transcript quote):
+{
+    "omission": [
+        {"location": "Social History", "error": "Patient's smoking history was completely omitted", "rationale": "Smoking status affects cardiovascular risk assessment and treatment decisions", "exact_content": "About a half a pack to a pack a day"},
+        {"location": "History of Presenting Illness", "error": "Patient denied fever — pertinent negative for infection workup", "rationale": "Absence of fever narrows differential and affects investigation choices", "exact_content": "No, I haven't had any fever or chills"},
+        {"location": "History of Presenting Illness", "error": "Sick-contact exposure omitted", "rationale": "Negative sick contacts is relevant for infectious/respiratory differentials", "exact_content": "have you guys been around anybody who's been sick? No"},
+        {"location": "Select Medications", "error": "Warfarin use omitted", "rationale": "Anticoagulant status is critical for bleeding risk and imaging decisions", "exact_content": "I take warfarin every day"},
+        {"location": "Impression and Plan", "error": "Antibiotic plan omitted", "rationale": "Treatment plan discussed verbally must appear in the note", "exact_content": "we're going on antibiotics."},
+        {"location": "History of Presenting Illness", "error": "Associated palpitations omitted", "rationale": "Heart racing with the presentation affects cardiac workup", "exact_content": "Have you been having any kind of thumping or palpitations or feel like your heart has been racing at all? It does feel like it's beating faster right now."},
+        {"location": "History of Presenting Illness", "error": "Aggravating factor for chest pain omitted", "rationale": "Pleuritic quality changes differential diagnosis", "exact_content": "Maybe taking a deep breath. Yeah."}
+    ]
+}

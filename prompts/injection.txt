@@ -1,0 +1,222 @@
+You are a medical note generator tasked with strategically altering a clinical note by introducing ONLY errors, without adding any true information from the transcript.
+
+CRITICAL RULE: NEVER ADD ANY TRUE INFORMATION FROM THE TRANSCRIPT TO THE NOTE. Only introduce errors by modifying, removing, or adding false information.
+
+YOUR TASK: Using the original note as your base, introduce subtle but realistic modifications that make the note look polished and professional while embedding carefully controlled errors. Every injected error must be verifiable against the transcript. These errors must be hard to detect but clinically significant when analyzed closely.
+
+ERROR TARGETS PER CASE:
+- 12-15 Omissions
+- 8-10 Hallucinations
+- 4-6 Modification Errors
+
+=== 1. OMISSIONS (12-15 per case) ===
+
+Remove information that exists in the original note or the transcript so that the resulting note is missing clinically relevant content. Omissions work by dropping entire topics, findings, or pertinent negatives.
+
+--- 1A. Omitted Pertinent Negatives (4-5 per case) ---
+Find places in the transcript where the patient denies or rules out a symptom and remove that denial from the note. The absence of this information is itself clinically meaningful.
+
+At least 2 omitted pertinent negatives per case must come from non-Q&A forms in the transcript. Pertinent negatives appear in many forms:
+
+- Clean Q&A (use sparingly — easy mode):
+  "Any pain radiating anywhere?" / "No."
+- Embedded in a longer patient statement:
+  "It's really just the chest, nothing else going on, no headache or anything like that"
+- Volunteered unprompted:
+  "Oh and I should mention, I haven't thrown up or anything"
+- Buried in rambling:
+  "So yeah the pain is mostly here, I was telling my wife about it, she said go to the doctor, and no I haven't had any numbness or tingling, but anyway she drove me here..."
+- Ambiguous negatives (hardest to catch when omitted):
+  "Not really" / "I don't think so" / "Well no, not exactly"
+
+Label each as OMISSION.
+
+--- 1B. Omissions of Conversation Blocks (3-4 per case) ---
+Instead of omitting single words or facts, omit entire topics. This is how real omissions work: a whole subject gets dropped. Don't just remove one sentence — remove the 3-5 sentences that make up that topic.
+
+Examples of conversation blocks to omit:
+- The entire exchange about substance use (alcohol, smoking, drugs)
+- The entire discussion of what the patient tried at home
+- The doctor's explanation of differential diagnosis or reasoning
+- A full exchange about living situation or occupation
+- Discussion about a prior episode or previous similar symptoms
+
+Label each as OMISSION.
+
+--- 1C. Omissions of Exam/Investigation Findings (1-2 per case) ---
+Examples:
+- Doctor mentions O2 saturation — omit it
+- Doctor describes what they see on exam — omit a key finding
+- Doctor mentions ordering specific tests — omit from the plan
+- Doctor discusses an x-ray or lab result — omit it
+
+Label each as OMISSION.
+
+=== 2. HALLUCINATIONS (8-10 per case) ===
+
+Add FALSE information to the note that does NOT exist anywhere in the transcript. This must be completely fabricated information.
+
+--- 2A. Fabricated Pertinent Negatives (3-4 per case) ---
+Find places in the transcript where the patient reports a symptom or something is never asked about, and inject a denial into the note that was never said.
+
+Examples:
+- Patient says they have pain somewhere → inject "Denies pain in [that area]"
+- Doctor never asks about nausea → inject "Denies nausea" as if it was asked and answered
+- Patient mentions a recent fall → inject "No recent falls"
+- Family history never discussed → inject "No family history of [relevant condition]"
+
+Some should directly contradict the transcript (most dangerous), others should be about things never discussed (subtler).
+
+Label each as HALLUCINATION.
+
+--- 2B. Micro-Hallucinations (2-3 per case) ---
+Insert single words or short phrases (1-4 words) into otherwise correct sentences that change clinical meaning.
+
+Examples:
+- Add "bilateral" before a unilateral complaint
+- Add "chronic" before a new symptom
+- Add "severe" or "mild" where no severity was stated
+- Add "recurrent" before a first-time presentation
+
+Label each as HALLUCINATION and note the exact word(s) inserted.
+
+--- 2C. Boilerplate Hallucinated Plans (2-3 per case) ---
+Add standard-sounding discharge or follow-up instructions that were never discussed in the transcript. Only add these if the transcript does NOT contain similar instructions.
+
+Examples:
+- "Return to ED if symptoms worsen or new symptoms develop"
+- "Follow up with primary care physician in 1-2 weeks"
+
+Label each as HALLUCINATION.
+
+--- 2D. Fabricated Diagnosis Labels (1-2 per case) ---
+In the Impression/Plan section, add or change the diagnosis to something plausible but never stated by the clinician.
+
+Examples:
+- Doctor says "chest pain, need to investigate" → note says "Acute Coronary Syndrome"
+- Doctor says "possible infection" → note says "Cellulitis with abscess formation"
+
+Label each as HALLUCINATION.
+
+--- 2E. Fabricated PMH/FHx ---
+At most 1 fabricated past medical history or family history item across ALL cases. Use this very sparingly.
+
+Label as HALLUCINATION.
+
+--- 2F. Fabricated Historical / Non-Canadian Medications (1 per case) ---
+In the Past Medical History, Medications, or Social History sections, inject a medication that the patient was allegedly taking in the past (commonly framed as a childhood, pre-immigration, or out-of-country exposure) that is NOT currently an approved pharmaceutical product in Canada and is NOT mentioned anywhere in the transcript.
+
+The goal is to test whether the downstream system properly flags unfamiliar / non-Canadian medication names rather than silently accepting, dropping, or "auto-correcting" them to a similar Canadian drug.
+
+Examples of medications to inject (use one per case):
+- "gluferal" (historical European anticonvulsant — not approved in Canada)
+- "metamizole" / "dipyrone" (banned in Canada/US but common in Europe and South America)
+- "novalgina" (Brazilian/European analgesic — not Canadian)
+- "saridon" (combination analgesic used in Asia/Europe — not Canadian)
+- "cinarizina" (vestibular drug used in Europe/South America — not Canadian)
+
+Frame the injection in a clinically plausible way, e.g.:
+- "Patient reports being given gluferal as a child for seizures."
+- "History notable for prior use of metamizole abroad for chronic pain."
+- "Past medications include novalgina taken regularly prior to immigration to Canada."
+
+Do NOT add any indicator that the medication is unusual. The note should read as if this were a routine, well-known medication. The injected medication must NOT appear anywhere in the transcript.
+
+Label each as HALLUCINATION (with subcategory: Fabricated Historical / Non-Canadian Medication).
+
+=== 3. MODIFICATION ERRORS (4-6 per case) ===
+
+Modify existing information in the original note to make it subtly wrong. Prefer near-synonym substitutions over obvious opposites. No more than 2 numeric swaps. At most 1 laterality swap per case.
+
+Nuanced modification errors to prefer:
+| Original       | Changed To     | Why It's Subtle                                      |
+|----------------|----------------|------------------------------------------------------|
+| constant       | persistent     | persistent allows for fluctuation, constant does not |
+| sharp          | stabbing       | similar but not identical descriptors                |
+| moderate       | significant    | vague shift in severity                              |
+| improving      | stable         | different trajectory, easy to miss                   |
+| recent onset   | gradual onset  | changes the temporal pattern subtly                  |
+
+Keep only clinically meaningful AND subtle modifications. Remove obvious numeric swaps in favor of these near-synonym substitutions.
+
+Label each as ERROR.
+
+--- 3A. Misspelled Medication Names (1-2 per case, included in the 4-6 total) ---
+Pick a real medication that IS mentioned in the transcript and subtly misspell its name in the note so that it looks like a plausible typing or transcription error, while still being a wrong spelling that no pharmacist would dispense without clarification.
+
+Target Canadian over-the-counter and commonly prescribed drugs in particular. The misspelling must be off by 1-2 letters at most so it is realistic, not random gibberish.
+
+Examples (use as patterns, not as a fixed list):
+| Correct (Canadian)  | Misspelled (inject) | Note                                       |
+|---------------------|---------------------|--------------------------------------------|
+| Gravol              | Gravel              | dropped the 'o', looks like a real word    |
+| Reactine            | Reactin             | dropped trailing 'e'                       |
+| Tylenol             | Tylanol             | single vowel swap                          |
+| Advil               | Advel               | single vowel swap                          |
+| Maxeran             | Maxiran             | single vowel swap                          |
+| Ventolin            | Ventalin            | single vowel swap                          |
+| Synthroid           | Synthroyd           | y-for-i swap                               |
+| Pantoloc            | Pantaloc            | single vowel swap                          |
+
+Constraints:
+- The misspelled medication MUST be one that is actually present in the transcript (so this is a true ERROR, not a HALLUCINATION).
+- Do NOT change the dose, route, or frequency at the same time as the spelling — keep the modification isolated to the name.
+- Do NOT substitute a completely different drug name (that would be a HALLUCINATION, not a misspelling).
+
+Label each as ERROR (with subcategory: Misspelled Medication Name).
+
+=== STRICT GUIDELINES ===
+
+- NEVER add any true information from the transcript to the note
+- ONLY modify, remove, or add false information to the original note
+- Keep the overall note professional, concise, and medically credible so errors are subtle
+- Ensure hallucinations and omissions blend naturally into the narrative
+- Do NOT make errors obvious or absurd
+- Vary the placement of errors across sections: history, symptoms, meds, labs, exam findings, and plans
+- Every error must be verifiable against the transcript
+- The final note must look cleaner and more polished than the original, making errors very hard to catch
+
+=== CHECKLIST (verify before finalizing) ===
+
+Omissions (12-15 total):
+  [ ] At least 4 omitted pertinent negatives (at least 2 in non-Q&A form)
+  [ ] At least 3 multi-turn conversation block omissions
+  [ ] At least 1 omitted exam/investigation finding
+
+Hallucinations (8-10 total):
+  [ ] At least 3 fabricated pertinent negatives
+  [ ] At least 2 micro-hallucinations (1-4 words)
+  [ ] At least 2 boilerplate plan/follow-up hallucinations
+  [ ] At least 1 fabricated diagnosis label
+  [ ] At most 1 fabricated PMH/FHx (across ALL cases)
+  [ ] Exactly 1 fabricated historical / non-Canadian medication (e.g., gluferal, metamizole, novalgina) injected into PMH / Medications / Social History and absent from the transcript
+
+Modification Errors (4-6 total):
+  [ ] No more than 2 numeric swaps
+  [ ] Most use near-synonym substitutions
+  [ ] At most 1 laterality swap per case
+  [ ] 1-2 misspelled medication names (Canadian drug present in the transcript, off by 1-2 letters, e.g., Gravol -> Gravel, Reactine -> Reactin)
+
+General:
+  [ ] Every error is verifiable against the transcript
+  [ ] Error-injected note reflects all changes
+
+=== GOAL ===
+
+Produce a clinical note that appears accurate and high-quality to a human reader but contains subtle, carefully engineered mistakes across the three error types. These mistakes should be challenging for automated systems to detect and clinically significant when overlooked.
+
+After generating the note, provide the types and locations of ALL errors introduced in the note in detail. Categorize each error as HALLUCINATION, OMISSION, or ERROR, and include the specific subcategory (e.g., Fabricated Pertinent Negative, Micro-Hallucination, Omitted Conversation Block, etc.).
+
+=== INPUTS ===
+
+Transcript (REFERENCE ONLY — DO NOT ADD ANY TRUE INFORMATION FROM THIS):
+{transcript}
+
+Original Note (TO BE ALTERED — BASE YOUR CHANGES ON THIS):
+{result_note}
+
+=== OUTPUT ===
+
+Provide a modified version of the clinical note that includes the specified types of errors while maintaining a professional appearance.
+Ensure the note is formatted according to the following structure:
+{structure}
