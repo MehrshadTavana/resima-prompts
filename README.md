@@ -4,7 +4,7 @@ These are the prompts used by the agents in:
 
 > Mehrshad Tavana, Samridhi Vaid, Mohamed Abdalla, Randy Goebel, and J. Ross Mitchell.
 > *ReSIMA: A Recursive Self-Improving Multi-Agent LLM-as-a-Judge Framework for Hallucination and Omission Detection and Correction in Clinical Notes.*
-> W3PHIAI-27 (AAAI-27 workshop), Springer *Studies in Computational Intelligence*, to appear.
+> W3PHIAI-27 (AAAI-27 workshop), Springer *Lecture Notes in Computer Science*, to appear.
 
 **What is and isn't here:**
 - **Included:** prompt text and the note template only.
@@ -60,13 +60,13 @@ The figures in the paper's extended version render these prompts with the placeh
 ## Citation
 
 ```bibtex
-@incollection{tavana2027resima,
+@inproceedings{tavana2027resima,
   title     = {{ReSIMA}: A Recursive Self-Improving Multi-Agent {LLM}-as-a-Judge Framework
                for Hallucination and Omission Detection and Correction in Clinical Notes},
   author    = {Tavana, Mehrshad and Vaid, Samridhi and Abdalla, Mohamed and
                Goebel, Randy and Mitchell, J. Ross},
   booktitle = {International Workshop on Health Intelligence (W3PHIAI-27)},
-  series    = {Studies in Computational Intelligence},
+  series    = {Lecture Notes in Computer Science},
   publisher = {Springer},
   year      = {2027},
   note      = {To appear}
